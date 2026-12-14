@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#114b42"><title>星原工坊 · 蓝色星原家园计算器</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script><script defer src="engine.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap head">
+  <a href="#compare" class="logo"><img src="mark.svg" width="35" height="35" alt="">星原工坊</a>
+  <nav aria-label="主要页面"><a href="#compare">派驻对比</a><a href="#lookup">工种图鉴</a><a href="#method">计算依据</a></nav>
+</div></header>
+<main class="wrap">
+<div class="banner">
+ <div class="kicker">蓝色星原 · 旅谣　 /　 非官方工具</div>
+ <h1 id="title">家园派驻计算器</h1>
+ <p id="subtitle">同一个岗位，两只奇波。输入面板评分与天赋，比较预期产出。</p>
+</div>
+<section id="compare" hidden>
+ <div class="panel controls">
+   <div class="row mainrow">
+     <label class="field">家园设施<select id="job"></select></label>
+     <label class="field">比较目标<select id="target"></select></label>
+     <label class="field small">统计周期<select id="duration"><option value="1">每天</option><option value="0.041666666666666664">每小时</option><option value="7">每周</option></select></label>
+     <button type="button" id="toggle" aria-controls="settings" aria-expanded="false"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg><span>设施设置</span></button>
+   </div>
+   <label id="ranchBox" class="row selectrow" hidden>放养奇波<select id="ranch"></select><span class="muted">下方比较照料者</span></label>
+   <div id="settingSummary" class="muted smalltext"></div>
+   <div id="settings" hidden></div>
+ </div>
+ <div class="row workersTop"><span id="jobInfo"></span><div class="row"><button type="button" id="swap" class="link">交换 A / B</button><button type="button" id="reset" class="link">重置本页</button></div></div>
+ <div class="workers" id="workers"></div>
+ <div id="result" aria-live="polite"></div>
+ <div class="panel results">
+  <div class="row sectionTitle"><h2 id="resultHeading">不同假设下的结果</h2><a href="#method">查看计算依据</a></div>
+  <div id="matrix"></div>
+  <div id="explain" class="note"></div>
+ </div>
+ <div class="panel results">
+  <div class="row sectionTitle"><h2>产出明细</h2><label class="row selectrow">模型<select id="variant"></select></label></div>
+  <div id="detail"></div>
+ </div>
+</section>
+<section id="lookup" hidden>
+ <div class="panel results"><div class="row sectionTitle"><h2>逐分查表</h2><label class="row">面板评分<input id="lookscore" type="number" inputmode="numeric" min="1" max="100" step="1" value="50"></label></div>
+ <div id="scorechart"></div></div>
+ <div class="panel results"><div class="row sectionTitle"><h2>奇波与家园天赋</h2><span class="muted" id="matches"></span></div>
+ <div class="row filters"><label class="field">奇波或天赋名称<input id="search" type="search" placeholder="例如 小星喵、狩猎先锋"></label>
+ <label class="field">工种<select id="labor"></select></label></div>
+ <p class="note">显示配置中的初始范围。世界等级等因素可能改变可获得的分数，请按个体面板填写。天赋列表只表示候选项。</p>
+ <div id="species"></div><button id="more" type="button">查看更多</button></div>
+</section>
+<section id="method" class="panel guide" hidden>
+ <h2>先看哪些结论有证据</h2>
+ <p>本工具只按单只奇波、单个岗位、至多一项适用天赋比较。普通奇波能否拥有多项家园天赋缺少官方生成规则。客户端能读取数组，试用配置也有例外，二者都不足以证明普通个体能同时带先锋和直觉。</p>
+ <p>默认数字是演示，输入只保存在当前浏览器。按有效工时连续折算，假设饱腹充足、材料充足、及时领取和补单。未模拟停工、离线结算、保底、服务器取整或下一次实际掉落。</p>
+ <h3>采集 · 两种假设并列</h3>
+ <p>评分按整数 1–100 逐档读取 GatherTimeReduct。S 为评分减时率，T 为匹配设施的减时天赋，K 为已选心得参数之和。buff 2001 的同类参数按加法合并。面板的“效率 +5%”对应 476 / 10000，即缩短 4.76% 时间。没有将它再作为额外的产量加成。</p>
+ <div class="formula">分组乘算　基础间隔 × (1 − S) × (1 − T − K)<br>合并加算　基础间隔 × (1 − S − T − K)<br>长期期望　有效秒数 ÷ 间隔 × 每次数量 × 成功率 × (1 + 双倍概率)</div>
+ <p>两种模型用于敏感性分析。公开客户端的采集经验预览将评分单独处理，但存在整数除法疑点。通用加成路径可以合并同编号的参数，照料工种的 homeBuffId 又未列 2001。没有足够证据认定国服结算必用其中之一。两种结果都支持同一选择时，推荐对这些假设较稳定。</p>
+ <p>2028 解锁产物跟随主计时，2029 追加量按配置独立计算，不套减时和双倍。这是参考客户端预览的假设。经验不计入材料，按选定目标合并相同物品。野外点按已建生效，容量按基础格数加上 4006。未扣除满仓损失。元素能手只匹配对应元素。</p>
+ <p>投食点的“双倍”指成功后多得一份，不改出蛋概率或词条质量。蛋是否享受狩猎直觉没有实测结论，涉及该天赋时分别展示两种情况。按具体蛋的间隔和概率计算，普通恩赞蛋 39,276 秒，野外追加蛋 43,200 秒。全开时有两条稀有蛋和六条属性蛋记录。</p>
+ <h3>加工 · 生产预览路径</h3>
+ <p>按客户端 isProduct=true 路径，普通加工查 TimeReduct，锻造铺查 AccessoryTimeReduct。配方时间 × (1 − 同类天赋 − 心得 − 适用水车) × (1 − 评分减时)，模拟客户端单精度运算后向下取整，最短 1 秒。只对比连续单队列，不计排队和材料返还价值。料理等品质结果不保证产出，按相应配方完成份数计。锻造按次数计，不代表获得指定装备。仅列收录配方，未模拟固定耗时覆盖。</p>
+ <h3>孵化 · 先减比例再减秒</h3>
+ <p>表内 94 行奇波蛋的基础时间均为 18,000 秒。按 EggTimeReduct 减时后再扣促进孵化的 900、1,350 或 1,800 秒，向下取整，最低 5 秒。此处只计算普通孵化桩，不改变投食点的产蛋间隔。</p>
+ <h3>牧场 · 放养与照料分开</h3>
+ <p>放养奇波决定产物列表，单独派驻的照料者提供 PastureTimeReduct。按一只放养奇波的配置间隔估算，养殖熟手的参数为 909 / 10000。服务器同步具体产出时间，各类产物适用哪些加成未实测。未模拟多只放养、额外惊喜或仓满。</p>
+ <h3>如何读反超分数</h3>
+ <p>锁定对手的当前分数和双方天赋，在表内逐档定位严格超过对手所需的最低整数分。未超过时显示“无法反超”。这是数学门槛，不保证所选物种能达到。先按未舍入的值比较，再格式化显示。并列和排名变化会单独标出。</p>
+ <h3>数据版本与来源</h3>
+ <p>交叉核对国服快照 3217420 和 3292500，100 行效率表、102 行天赋、99 行科技、477 行采集记录及掉落的关键数值一致。物种索引保留 215 条有名称的匹配记录。版本不同或线上调整可能改变结果。客户端代码是公开的跨区参考，未做国服服务器受控实测。</p>
+ <div id="citations"></div>
+</section>
+</main>
+<footer class="wrap">国服配置 3292500　·　理论估算　·　仅本地保存输入</footer>
+</body></html>
